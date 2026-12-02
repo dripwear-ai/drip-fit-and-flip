@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
 import { TopBar } from "@/components/drip/TopBar";
@@ -26,9 +27,9 @@ function Grid({ items, onRemove }: { items: SavedView[]; onRemove: (k: string) =
       {items.map((i) => (
         <div key={i.key} className="relative overflow-hidden rounded-2xl bg-card">
           <img src={i.image} alt={i.name} className="aspect-[3/4] w-full object-cover" />
-          <button type="button" aria-label="Remove" onClick={() => onRemove(i.key)} className="glass absolute right-2 top-2 grid size-8 place-items-center rounded-full">
+          <Button variant="ghost" type="button" aria-label="Remove" onClick={() => onRemove(i.key)} className="glass absolute right-2 top-2 grid size-8 place-items-center rounded-full">
             <X className="size-4" />
-          </button>
+          </Button>
           <div className="p-3">
             <div className="font-label text-[9px] font-bold text-primary">{i.brand}</div>
             <div className="text-sm font-bold">{i.name}</div>

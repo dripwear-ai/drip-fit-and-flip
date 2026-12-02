@@ -4,8 +4,10 @@ import { Heart, ImagePlus, Loader2, RefreshCw, Sparkles, Wand2, X } from "lucide
 import { useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 import { TopBar } from "@/components/drip/TopBar";
-import { formatPrice, products, wardrobeGaps } from "@/lib/catalog";
-import { dripActions } from "@/lib/drip-store";
+import { formatPrice, wardrobeGaps } from "@/lib/catalog";
+import { useProducts } from "@/hooks/use-drip-data";
+import { useSaved } from "@/hooks/use-saved";
+import { Button } from "@/components/ui/button";
 import { styleOutfits, tagGarment, type StylistResult } from "@/lib/stylist.functions";
 import { shrinkImage, useWardrobe, wardrobe, type WardrobeCategory, type WardrobeItem } from "@/lib/wardrobe-store";
 import { cn } from "@/lib/utils";
@@ -71,6 +73,9 @@ function ItemTile({ item, onRetry }: { item: WardrobeItem; onRetry: (i: Wardrobe
 
 function Wardrobe() {
   const items = useWardrobe();
+  const catalog = useProducts();
+  const products = catalog.data ?? [];
+  const saved = useSaved();
   const tag = useServerFn(tagGarment);
   const style = useServerFn(styleOutfits);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -150,7 +155,10 @@ function Wardrobe() {
         const product = products.find((p) => p.id === m.catalogId);
         return product ? [{ product, reason: m.reason, unlocks: m.unlocks }] : [];
       })
-    : wardrobeGaps;
+    : wardrobeGaps.flatMap((g) => {
+        const product = products.find((p) => p.id === g.product.id);
+        return product ? [{ ...g, product }] : [];
+      });
 
   return (
     <main className="pb-36">
@@ -299,18 +307,19 @@ function Wardrobe() {
                   <div className="line-clamp-2 text-xs text-muted-foreground">{g.reason}</div>
                   <div className="mt-0.5 text-xs font-bold">{formatPrice(v?.price ?? 0)}</div>
                 </div>
-                <button
+                <Button variant="ghost"
                   type="button"
                   aria-label={`Save ${g.product.name}`}
                   onClick={() => {
                     if (!v) return;
-                    dripActions.save({ key: `${g.product.id}-${v.brand}`, name: g.product.name, brand: v.brand, price: v.price, image: g.product.image, kind: "piece" });
-                    toast.success("Saved to wishlist", { description: g.product.name });
+                    void saved.savePiece(g.product, v).then((created) => {
+                      if (created) toast.success("Saved to wishlist", { description: g.product.name });
+                    });
                   }}
                   className="bg-signal grid size-10 shrink-0 place-items-center rounded-full text-primary-foreground"
                 >
                   <Heart className="size-4" fill="currentColor" />
-                </button>
+                </Button>
               </div>
             );
           })}

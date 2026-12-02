@@ -4,6 +4,7 @@ import {
   useMotionValue,
   useMotionValueEvent,
   useTransform,
+  useReducedMotion,
   type MotionValue,
   type PanInfo,
 } from "motion/react";
@@ -75,6 +76,7 @@ function TopCard({
   const upOpacity = useTransform(y, [-130, -24], [1, 0]);
   const likeTint = useTransform(likeOpacity, (v) => v * 0.3);
   const nopeTint = useTransform(nopeOpacity, (v) => v * 0.3);
+  const reducedMotion = useReducedMotion();
   const busy = useRef(false);
   const armed = useRef<SwipeDir | null>(null);
 
@@ -102,6 +104,10 @@ function TopCard({
       if (busy.current) return;
       busy.current = true;
       if (dir === "up") {
+        if (reducedMotion) {
+          x.set(0); y.set(0); onFlip(); busy.current = false;
+          return;
+        }
         haptic([6, 40, 10]);
         // Recentre in the background; never wait for those springs to settle before flipping.
         void animate(x, 0, SNAP);
@@ -122,7 +128,7 @@ function TopCard({
       ]);
       onCommit(dir);
     },
-    [onCommit, onFlip, rotateX, width, x, y],
+    [onCommit, onFlip, reducedMotion, rotateX, width, x, y],
   );
 
   useImperativeHandle(ref, () => ({ fly: (dir) => void fly(dir) }), [fly]);
@@ -245,6 +251,7 @@ export function SwipeDeck<T>({
       const img = new Image();
       img.decoding = "async";
       img.src = src;
+      void img.decode().catch(() => { /* A failed preload is retried by the visible image. */ });
     });
   }, [index, items, getImage]);
 
@@ -286,11 +293,13 @@ export function SwipeDeck<T>({
       undo,
       reset: () => {
         setHistory([]);
+        setGeneration((g) => g + 1);
+        progress.set(0);
         setEnterFrom(null);
         setIndex(0);
       },
     }),
-    [allowUp, undo],
+    [allowUp, undo, progress],
   );
 
   useEffect(() => {

@@ -1,8 +1,11 @@
+import { Button } from "@/components/ui/button";
 import { useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Heart, LogOut } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { Camera, Heart, LogOut } from "lucide-react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
+import { lovable } from "@/integrations/lovable";
 import { GoogleButton } from "@/components/drip/GoogleButton";
 import { TopBar } from "@/components/drip/TopBar";
 import { signOut, useAuth } from "@/hooks/use-auth";
@@ -69,14 +72,14 @@ function SignInForm() {
 
       <div className="mt-6 grid grid-cols-2 gap-1.5 rounded-full bg-secondary p-1.5">
         {(["in", "up"] as const).map((m) => (
-          <button
+          <Button variant="ghost"
             key={m}
             type="button"
             onClick={() => setMode(m)}
             className={cn("h-10 rounded-full font-label text-[10px] font-bold transition", mode === m ? "bg-foreground text-background" : "text-foreground/70")}
           >
             {m === "in" ? "Sign in" : "Create account"}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -96,21 +99,28 @@ function SignInForm() {
           minLength={8}
           autoComplete={mode === "in" ? "current-password" : "new-password"}
         />
-        <button type="submit" disabled={busy} className={cta}>
+        <Button variant="ghost" type="submit" disabled={busy} className={cta}>
           {busy ? "One sec…" : mode === "in" ? "Sign in" : "Create account"}
-        </button>
+        </Button>
       </form>
 
       {mode === "in" && (
-        <button type="button" onClick={() => void forgot()} className="mt-3 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
+        <Button variant="ghost" type="button" onClick={() => void forgot()} className="mt-3 w-full text-center text-xs text-muted-foreground underline-offset-4 hover:underline">
           Forgot password?
-        </button>
+        </Button>
       )}
 
       <div className="my-5 flex items-center gap-3 font-label text-[9px] font-bold text-muted-foreground">
         <span className="h-px flex-1 bg-border" /> or <span className="h-px flex-1 bg-border" />
       </div>
       <GoogleButton />
+      <Button variant="provider" className="mt-3 h-12 w-full rounded-full [&_svg]:size-[18px]" onClick={() => {
+        void lovable.auth.signInWithOAuth("lovable", { redirect_uri: `${window.location.origin}/auth` }).then((result) => {
+          if (result.error) toast.error("Couldn't sign you in", { description: result.error.message });
+        });
+      }}>
+        <LovableMark /> Continue with Lovable
+      </Button>
     </section>
   );
 }
@@ -118,6 +128,8 @@ function SignInForm() {
 function Profile() {
   const { user } = useAuth();
   const profile = useProfile();
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [uploading, setUploading] = useState(false);
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
@@ -138,6 +150,44 @@ function Profile() {
     void qc.invalidateQueries({ queryKey: ["me", user.id, "profile"] });
   };
 
+  const uploadPhoto = async (file: File) => {
+    if (!user) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 5 * 1024 * 1024) {
+      toast.error("Choose a JPG, PNG or WebP photo under 5 MB.");
+      return;
+    }
+    setUploading(true);
+    try {
+      const bitmap = await createImageBitmap(file);
+      const canvas = document.createElement("canvas");
+      const edge = Math.min(bitmap.width, bitmap.height);
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Couldn’t prepare your photo.");
+      ctx.drawImage(bitmap, (bitmap.width - edge) / 2, (bitmap.height - edge) / 2, edge, edge, 0, 0, 512, 512);
+      bitmap.close();
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
+      if (!blob) throw new Error("Couldn’t prepare your photo.");
+      const path = `${user.id}/${crypto.randomUUID()}.jpg`;
+      const bucket = supabase.storage.from("profile-photos");
+      const upload = await bucket.upload(path, blob, { contentType: "image/jpeg" });
+      if (upload.error) throw upload.error;
+      const result = await supabase.from("profiles").update({ avatar_url: path }).eq("id", user.id);
+      if (result.error) {
+        await bucket.remove([path]);
+        throw result.error;
+      }
+      await qc.invalidateQueries({ queryKey: ["me", user.id, "profile"] });
+      toast.success("Photo updated");
+    } catch (error) {
+      toast.error("Couldn’t save your photo", { description: error instanceof Error ? error.message : "Please try again." });
+    } finally {
+      setUploading(false);
+      if (photoInput.current) photoInput.current.value = "";
+    }
+  };
+
   const avatar = profile.data?.avatar_url;
   return (
     <section className="px-5">
@@ -155,26 +205,33 @@ function Profile() {
         </div>
       </div>
 
+      <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="Profile photo" className="hidden" onChange={(e) => {
+        const file = e.target.files?.[0];
+        if (file) void uploadPhoto(file);
+      }} />
+      <Button variant="outline" type="button" disabled={uploading} onClick={() => photoInput.current?.click()} className="mt-4 rounded-full">
+        <Camera className="size-4" /> {uploading ? "Saving photo…" : "Change photo"}
+      </Button>
       <form onSubmit={(e) => void save(e)} className="mt-8 space-y-3">
         <label htmlFor="display-name" className="font-label text-[10px] font-bold text-muted-foreground">
           Display name
         </label>
         <input id="display-name" className={field} value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="Your name" />
-        <button type="submit" disabled={busy || !name.trim() || name.trim() === saved} className={cta}>
+        <Button variant="ghost" type="submit" disabled={busy || !name.trim() || name.trim() === saved} className={cta}>
           {busy ? "Saving…" : "Save name"}
-        </button>
+        </Button>
       </form>
 
       <Link to="/wishlist" className="glass mt-6 flex h-12 items-center justify-center gap-2 rounded-full text-sm font-bold">
         <Heart className="size-4 text-primary" /> Your wishlist
       </Link>
-      <button
+      <Button variant="ghost"
         type="button"
-        onClick={() => void signOut().then(() => toast("Signed out"))}
+        onClick={() => void signOut().then(() => toast("Signed out")).catch((error: Error) => toast.error("Couldn’t sign out", { description: error.message }))}
         className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-bold text-foreground/80"
       >
         <LogOut className="size-4" /> Sign out
-      </button>
+      </Button>
     </section>
   );
 }

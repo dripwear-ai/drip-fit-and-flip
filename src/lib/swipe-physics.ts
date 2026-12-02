@@ -6,6 +6,11 @@ export const SWIPE_VELOCITY = 650;
 /** A flick must still travel this far so a tap-jitter never dismisses a card. */
 export const MIN_FLICK_DISTANCE = 30;
 
+/** A brand switch cycles on the same product, even after the last variant. */
+export function nextBrandIndex(current: number, count: number) {
+  return count > 0 ? (current + 1) % count : 0;
+}
+
 type Vec = { x: number; y: number };
 
 /** Decide what a released drag means: a committed direction, or null to spring back. */

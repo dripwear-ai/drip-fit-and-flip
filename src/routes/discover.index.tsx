@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, RotateCcw, Search, SlidersHorizontal, X } from "lucide-react";
 import { useMemo, useRef, useState } from "react";
@@ -58,6 +59,7 @@ function CategoryCard({ c }: { c: Category }) {
 function Discover() {
   const navigate = useNavigate();
   const deck = useRef<SwipeDeckHandle>(null);
+  const [canUndo, setCanUndo] = useState(false);
   const [query, setQuery] = useState("");
   const [gender, setGender] = useState<(typeof genders)[number]>("All");
   const [activeVibes, setActiveVibes] = useState<string[]>([]);
@@ -93,12 +95,12 @@ function Discover() {
             className="w-full bg-transparent text-sm outline-none placeholder:text-muted-foreground"
           />
           {query && (
-            <button type="button" onClick={() => setQuery("")} aria-label="Clear search">
+            <Button variant="ghost" type="button" onClick={() => setQuery("")} aria-label="Clear search">
               <X className="size-4 text-muted-foreground" />
-            </button>
+            </Button>
           )}
         </label>
-        <button
+        <Button variant="ghost"
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Filters"
@@ -110,12 +112,12 @@ function Discover() {
               {filterCount}
             </span>
           )}
-        </button>
+        </Button>
       </div>
 
       <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto px-5 pb-1">
         {genders.map((g) => (
-          <button
+          <Button variant="ghost"
             key={g}
             type="button"
             onClick={() => setGender(g)}
@@ -125,10 +127,10 @@ function Discover() {
             )}
           >
             {g}
-          </button>
+          </Button>
         ))}
         {vibes.map((v) => (
-          <button
+          <Button variant="ghost"
             key={v}
             type="button"
             onClick={() => toggle(activeVibes, setActiveVibes, v)}
@@ -138,7 +140,7 @@ function Discover() {
             )}
           >
             {v}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -147,6 +149,8 @@ function Discover() {
           key={`${gender}-${query}`}
           ref={deck}
           items={filtered}
+          onHistoryChange={setCanUndo}
+          getImage={(c) => c.cover}
           getKey={(c) => c.slug}
           labels={{ left: "Skip", right: "Open" }}
           className="size-full"
@@ -163,13 +167,13 @@ function Discover() {
                   {filtered.length ? "Run it back for another look." : "No matches — try another search."}
                 </p>
                 {filtered.length > 0 && (
-                  <button
+                  <Button variant="ghost"
                     type="button"
                     onClick={() => deck.current?.reset()}
                     className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-[10px] font-bold text-primary-foreground"
                   >
                     <RotateCcw className="size-3.5" /> Start over
-                  </button>
+                  </Button>
                 )}
               </div>
             </div>
@@ -177,7 +181,7 @@ function Discover() {
         />
       </div>
 
-      <ActionButtons className="mt-4" rightKind="heart" onAction={(d) => deck.current?.swipe(d)} />
+      <ActionButtons className="mt-4" rightKind="heart" canUndo={canUndo} onUndo={() => deck.current?.undo()} onAction={(d) => deck.current?.swipe(d)} />
 
       <Drawer open={open} onOpenChange={setOpen}>
         <DrawerContent className="mx-auto max-w-[440px] border-border bg-card">
@@ -194,7 +198,7 @@ function Discover() {
             <div className="mt-6 font-label text-[10px] font-bold text-muted-foreground">Size</div>
             <div className="mt-3 grid grid-cols-6 gap-2">
               {sizes.map((s) => (
-                <button
+                <Button variant="ghost"
                   key={s}
                   type="button"
                   onClick={() => toggle(activeSizes, setActiveSizes, s)}
@@ -204,21 +208,21 @@ function Discover() {
                   )}
                 >
                   {s}
-                </button>
+                </Button>
               ))}
             </div>
 
             <div className="mt-6 font-label text-[10px] font-bold text-muted-foreground">Colour</div>
             <div className="mt-3 flex gap-3">
               {swatches.map((s) => (
-                <button key={s.name} type="button" aria-label={s.name} className={cn("size-9 rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-primary", s.className)} />
+                <Button variant="ghost" key={s.name} type="button" aria-label={s.name} className={cn("size-9 rounded-full ring-offset-2 ring-offset-card hover:ring-2 hover:ring-primary", s.className)} />
               ))}
             </div>
 
             <div className="mt-6 font-label text-[10px] font-bold text-muted-foreground">Vibe</div>
             <div className="mt-3 flex flex-wrap gap-2">
               {vibes.map((v) => (
-                <button
+                <Button variant="ghost"
                   key={v}
                   type="button"
                   onClick={() => toggle(activeVibes, setActiveVibes, v)}
@@ -228,17 +232,17 @@ function Discover() {
                   )}
                 >
                   {v}
-                </button>
+                </Button>
               ))}
             </div>
 
-            <button
+            <Button variant="ghost"
               type="button"
               onClick={() => setOpen(false)}
               className="bg-signal mt-8 h-12 w-full rounded-full font-label text-xs font-extrabold text-primary-foreground"
             >
               Show {filtered.length} drops
-            </button>
+            </Button>
           </div>
         </DrawerContent>
       </Drawer>

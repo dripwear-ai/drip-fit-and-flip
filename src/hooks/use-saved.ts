@@ -26,12 +26,15 @@ export function useSaved() {
     wishlist,
     count: wishlist.length,
     bag: local.bag,
-    savePiece(p: CatalogProduct, v: Variant) {
+    async savePiece(p: CatalogProduct, v: Variant): Promise<boolean> {
       if (signedIn) {
-        if (remote.data?.some((w) => w.variantId === v.id)) return;
-        save.mutate({ productId: p.id, variantId: v.id });
+        if (remote.data?.some((w) => w.variantId === v.id)) return false;
+        try { return await save.mutateAsync({ productId: p.id, variantId: v.id }); }
+        catch { return false; }
       } else {
+        if (local.wishlist.some((i) => i.key === localKey(p, v))) return false;
         dripActions.save({ key: localKey(p, v), name: p.name, brand: v.brand, price: v.price, image: p.image, kind: "piece", productId: p.id, variantId: v.id });
+        return true;
       }
     },
     unsavePiece(p: CatalogProduct, v: Variant) {

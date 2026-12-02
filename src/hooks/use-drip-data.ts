@@ -1,3 +1,4 @@
+import { toast } from "sonner";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { BrandVariant, Look } from "@/lib/catalog";
@@ -47,17 +48,15 @@ const toProduct = (r: ProductRow): CatalogProduct => ({
 
 /* ---------- Catalog (public) ---------- */
 
-export function useProducts(category: string) {
+export function useProducts(category = "") {
   return useQuery({
     queryKey: ["products", category],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("products")
-        .select(PRODUCT_SELECT)
-        .eq("category", category)
-        .order("sort");
+      let query = supabase.from("products").select(PRODUCT_SELECT).order("sort");
+      if (category) query = query.eq("category", category);
+      const { data, error } = await query;
       if (error) throw error;
-      return (data as unknown as ProductRow[]).map(toProduct);
+      return (data as unknown as ProductRow[]).map(toProduct).filter((p) => p.variants.length > 0);
     },
     staleTime: 5 * 60_000,
   });
@@ -149,10 +148,13 @@ export function useSaveToWishlist() {
         "outfitId" in target
           ? { outfit_id: target.outfitId, product_id: null, variant_id: null }
           : { outfit_id: null, product_id: target.productId, variant_id: target.variantId };
-      const { error } = await supabase.from("wishlist_items").insert(row);
+      if (!user) throw new Error("Sign in to save to your account.");
+      const { error } = await supabase.from("wishlist_items").insert({ ...row, user_id: user.id });
       // 23505 = already saved; treat as success
       if (error && error.code !== "23505") throw error;
+      return !error;
     },
+    onError: (error) => toast.error("Couldn’t save this piece", { description: error.message }),
     onSettled: () => qc.invalidateQueries({ queryKey: ["me", user?.id, "wishlist"] }),
   });
 }
@@ -180,7 +182,10 @@ export function useRemoveFromWishlist() {
       );
       return { prev, key };
     },
-    onError: (_e, _t, ctx) => ctx && qc.setQueryData(ctx.key, ctx.prev),
+    onError: (error, _t, ctx) => {
+      if (ctx) qc.setQueryData(ctx.key, ctx.prev);
+      toast.error("Couldn’t remove this piece", { description: error.message });
+    },
     onSettled: () => qc.invalidateQueries({ queryKey: ["me", user?.id, "wishlist"] }),
   });
 }
@@ -198,7 +203,7 @@ export function useSwipes() {
       "outfitId" in target
         ? { direction, outfit_id: target.outfitId, product_id: null, variant_id: null }
         : { direction, outfit_id: null, product_id: target.productId, variant_id: target.variantId ?? null };
-    const { data, error } = await supabase.from("swipes").insert(row).select("id").single();
+    const { data, error } = await supabase.from("swipes").insert({ ...row, user_id: user.id }).select("id").single();
     if (error) {
       console.error("swipe not recorded", error.message);
       return null;
@@ -222,9 +227,13 @@ export function useProfile() {
     queryKey: ["me", user?.id, "profile"],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", user!.id).maybeSingle();
+      if (!user) return null;
+      const { data, error } = await supabase.from("profiles").select("display_name, avatar_url").eq("id", user.id).maybeSingle();
       if (error) throw error;
-      return data;
+      if (!data?.avatar_url || data.avatar_url.startsWith("https://")) return data;
+      const photo = await supabase.storage.from("profile-photos").createSignedUrl(data.avatar_url, 3600);
+      return { ...data, avatar_url: photo.data?.signedUrl ?? null, avatar_path: data.avatar_url };
     },
+    staleTime: 30 * 60_000,
   });
 }

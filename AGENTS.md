@@ -34,3 +34,5 @@ use the editor.
 - Screens read and write the wishlist only through `useSaved` (`src/hooks/use-saved.ts`): it picks the account wishlist when signed in and the device store when signed out, and `SavedSync` moves device saves into the account on sign-in. Why: one place decides where a save lives.
 - Nothing inside a swipe card may use `glass` (backdrop blur) or blend modes; use `glass-flat`. Why: live blur inside a 3D-transformed card makes the drag and brand flip stutter.
 - The swipe-up brand flip must not await the recentre springs or trigger toasts/network work. Why: anything awaited before the flip is felt as lag.
+
+- Store uploaded profile photos as owner-scoped paths in the private profile-photos bucket and resolve expiring signed URLs in useProfile; why: profile photos remain private and viewable after refresh.

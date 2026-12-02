@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Box, RotateCcw, Shirt } from "lucide-react";
 import { useRef, useState } from "react";
@@ -89,9 +90,9 @@ function Ootd() {
             <div className="grid size-full place-items-center rounded-[2rem] border border-dashed border-border text-center">
               <div>
                 <div className="font-display text-4xl italic">{outfits.isError ? "Couldn’t load today’s fits." : "That’s today’s fits."}</div>
-                <button type="button" onClick={() => (outfits.isError ? void outfits.refetch() : deck.current?.reset())} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-[10px] font-bold text-primary-foreground">
+                <Button variant="ghost" type="button" onClick={() => (outfits.isError ? void outfits.refetch() : deck.current?.reset())} className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-[10px] font-bold text-primary-foreground">
                   <RotateCcw className="size-3.5" /> Start over
-                </button>
+                </Button>
               </div>
             </div>
           }

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 import { ChevronLeft, Heart, ShoppingBag, User } from "lucide-react";
 import type { ReactNode } from "react";
@@ -44,14 +45,14 @@ export function TopBar({ title, back, overlay = false }: { title?: ReactNode; ba
     >
       <div className="flex min-w-0 items-center gap-3">
         {back ? (
-          <button
+          <Button variant="ghost"
             type="button"
             onClick={() => window.history.back()}
             aria-label="Go back"
             className="glass grid size-10 place-items-center rounded-full"
           >
             <ChevronLeft className="size-5" />
-          </button>
+          </Button>
         ) : (
           <DripLogo />
         )}

@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -21,13 +22,14 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPassword() {
-  const { user, loading } = useAuth();
+  const { user, loading, recovery } = useAuth();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (!user || !recovery) return;
     setBusy(true);
     const { error } = await supabase.auth.updateUser({ password });
     setBusy(false);
@@ -35,6 +37,7 @@ function ResetPassword() {
       toast.error("Couldn't update your password", { description: error.message });
       return;
     }
+    sessionStorage.removeItem("drip-recovery");
     toast.success("Password updated");
     void navigate({ to: "/auth" });
   };
@@ -46,7 +49,7 @@ function ResetPassword() {
         <h1 className="font-display text-6xl italic leading-[0.9]">New password.</h1>
         {loading ? (
           <div className="mt-6 h-12 animate-pulse rounded-full bg-card" aria-busy="true" />
-        ) : user ? (
+        ) : user && recovery ? (
           <form onSubmit={(e) => void submit(e)} className="mt-6 space-y-3">
             <input
               type="password"
@@ -59,9 +62,9 @@ function ResetPassword() {
               autoComplete="new-password"
               className="glass h-12 w-full rounded-full px-5 text-sm outline-none placeholder:text-muted-foreground focus:border-primary"
             />
-            <button type="submit" disabled={busy} className="bg-signal h-12 w-full rounded-full font-label text-xs font-extrabold text-primary-foreground disabled:opacity-50">
+            <Button variant="ghost" type="submit" disabled={busy} className="bg-signal h-12 w-full rounded-full font-label text-xs font-extrabold text-primary-foreground disabled:opacity-50">
               {busy ? "Saving…" : "Save password"}
-            </button>
+            </Button>
           </form>
         ) : (
           <div className="mt-4">

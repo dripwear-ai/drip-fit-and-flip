@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 import { lovable } from "@/integrations/lovable";
 
@@ -7,11 +8,10 @@ export function GoogleButton() {
     if (result.error) toast.error("Google sign-in didn't go through", { description: result.error.message });
   };
   return (
-    <button
+    <Button variant="provider"
       type="button"
       onClick={() => void signIn()}
-      className="flex h-12 w-full items-center justify-center rounded-full text-sm font-medium leading-5 transition active:scale-[0.98]"
-      style={{ background: "#131314", border: "1px solid #8E918F", color: "#E3E3E3", paddingInline: 12, gap: 10 }}
+      className="h-12 w-full gap-2.5 rounded-full px-3 text-sm font-medium leading-5 transition active:scale-[0.98] [&_svg]:size-[18px]"
     >
       <svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18">
         <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
@@ -20,6 +20,6 @@ export function GoogleButton() {
         <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
       </svg>
       Continue with Google
-    </button>
+    </Button>
   );
 }

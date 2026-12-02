@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ChevronsUp, RotateCcw, Star, Truck } from "lucide-react";
 import { useRef, useState } from "react";
@@ -8,6 +9,7 @@ import { TopBar } from "@/components/drip/TopBar";
 import { useProducts, useSwipes, type CatalogProduct } from "@/hooks/use-drip-data";
 import { useSaved } from "@/hooks/use-saved";
 import { categories, formatPrice, getCategory } from "@/lib/catalog";
+import { nextBrandIndex } from "@/lib/swipe-physics";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/discover/$category")({
@@ -44,7 +46,8 @@ export const Route = createFileRoute("/discover/$category")({
 });
 
 function ProductCard({ p, variantIndex }: { p: CatalogProduct; variantIndex: number }) {
-  const v = p.variants[variantIndex % p.variants.length]!;
+  const v = p.variants[variantIndex % p.variants.length];
+  if (!v) return null;
   return (
     <div className="relative size-full bg-card">
       <img src={p.image} alt={p.name} className="size-full object-cover" draggable={false} />
@@ -103,34 +106,41 @@ function CategoryDeck() {
   const saved = useSaved();
   const swipes = useSwipes();
   const swipeIds = useRef<Promise<string | null>[]>([]);
+  const saves = useRef<(Promise<boolean> | null)[]>([]);
   const deck = useRef<SwipeDeckHandle>(null);
   const [variants, setVariants] = useState<Record<string, number>>({});
   const [index, setIndex] = useState(0);
   const [canUndo, setCanUndo] = useState(false);
   const others = categories.filter((c) => c.slug !== category.slug);
 
-  const variantOf = (p: CatalogProduct) => p.variants[(variants[p.id] ?? 0) % p.variants.length]!;
+  const variantOf = (p: CatalogProduct) => p.variants[(variants[p.id] ?? 0) % p.variants.length];
 
   const onSwipe = (dir: SwipeDir, p: CatalogProduct): "stay" | void => {
     if (dir === "up") {
       // The card itself shows the new brand; keep this path free of extra work so the flip stays instant.
-      setVariants((s) => ({ ...s, [p.id]: ((s[p.id] ?? 0) + 1) % p.variants.length }));
+      setVariants((s) => ({ ...s, [p.id]: nextBrandIndex(s[p.id] ?? 0, p.variants.length) }));
       return "stay";
     }
     const v = variantOf(p);
+    if (!v) return;
+    saves.current.push(dir === "right" ? saved.savePiece(p, v) : null);
     swipeIds.current.push(swipes.record(dir, { productId: p.id, variantId: v.id }));
     if (dir === "right") {
-      saved.savePiece(p, v);
-      toast.success("Saved to wishlist", {
-        description: saved.signedIn ? `${v.brand} · ${p.name}` : `${v.brand} · ${p.name} — sign in to keep it on every device`,
+      const pending = saves.current[saves.current.length - 1];
+      void pending?.then((created) => {
+        if (created) toast.success("Saved to wishlist", {
+          description: saved.signedIn ? `${v.brand} · ${p.name}` : `${v.brand} · ${p.name} — sign in to keep it on every device`,
+        });
       });
     }
   };
 
   const onUndo = (dir: SwipeDir, p: CatalogProduct) => {
     void swipes.remove(swipeIds.current.pop() ?? null);
-    if (dir === "right") {
-      saved.unsavePiece(p, variantOf(p));
+    const pending = saves.current.pop();
+    const v = variantOf(p);
+    if (dir === "right" && pending && v) {
+      void pending.then((created) => { if (created) saved.unsavePiece(p, v); });
       toast("Removed from wishlist", { description: p.name });
     }
   };
@@ -144,7 +154,7 @@ function CategoryDeck() {
           key={category.slug}
           ref={deck}
           items={items}
-          allowUp
+          allowUp={(items[index]?.variants.length ?? 0) > 1}
           getKey={(p) => p.id}
           labels={{ left: "Nope", right: "Save", up: "Next brand" }}
           className="size-full"
@@ -159,13 +169,13 @@ function CategoryDeck() {
             products.isError ? (
               <div className="flex size-full flex-col items-center justify-center rounded-[2rem] border border-dashed border-border px-6 text-center">
                 <div className="font-display text-4xl italic">Couldn’t load this drop.</div>
-                <button
+                <Button variant="ghost"
                   type="button"
                   onClick={() => void products.refetch()}
                   className="mt-5 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-[10px] font-bold text-primary-foreground"
                 >
                   <RotateCcw className="size-3.5" /> Try again
-                </button>
+                </Button>
               </div>
             ) : (
             <div className="flex size-full flex-col items-center justify-center rounded-[2rem] border border-dashed border-border px-6 text-center">
@@ -183,20 +193,20 @@ function CategoryDeck() {
                   </Link>
                 ))}
               </div>
-              <button
+              <Button variant="ghost"
                 type="button"
                 onClick={() => deck.current?.reset()}
                 className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-5 py-2.5 font-label text-[10px] font-bold text-primary-foreground"
               >
                 <RotateCcw className="size-3.5" /> Swipe again
-              </button>
+              </Button>
             </div>
             )
           }
         />
       </div>
 
-      <ActionButtons className="mt-4" upLabel="Brand" canUndo={canUndo} onUndo={() => deck.current?.undo()} onAction={(d) => deck.current?.swipe(d)} />
+      <ActionButtons className="mt-4" {...((items[index]?.variants.length ?? 0) > 1 ? { upLabel: "Brand" } : {})} canUndo={canUndo} onUndo={() => deck.current?.undo()} onAction={(d) => deck.current?.swipe(d)} />
     </main>
   );
 }

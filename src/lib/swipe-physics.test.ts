@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { decideSwipe, tiltFor } from "./swipe-physics";
+import { decideSwipe, tiltFor, nextBrandIndex } from "./swipe-physics";
 
 const still = { x: 0, y: 0 };
 
@@ -27,5 +27,15 @@ describe("tilt", () => {
     expect(tiltFor(0)).toBe(0);
     expect(tiltFor(180, 360)).toBe(11);
     expect(tiltFor(5000, 360)).toBe(24);
+  });
+});
+
+describe("brand cycling", () => {
+  it("up switches to the next brand and wraps without changing product", () => {
+    expect(nextBrandIndex(0, 3)).toBe(1);
+    expect(nextBrandIndex(2, 3)).toBe(0);
+  });
+  it("a single brand remains selected", () => {
+    expect(nextBrandIndex(0, 1)).toBe(0);
   });
 });

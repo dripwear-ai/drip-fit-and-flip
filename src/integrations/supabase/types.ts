@@ -23,6 +23,7 @@ export type Database = {
           position: number
           price: number
         }
+        ComputedFields: never
         Insert: {
           brand: string
           id?: string
@@ -61,6 +62,7 @@ export type Database = {
           title: string
           top_color: string
         }
+        ComputedFields: never
         Insert: {
           bottom_color?: string
           created_at?: string
@@ -96,6 +98,7 @@ export type Database = {
           product_id: string
           rating: number
         }
+        ComputedFields: never
         Insert: {
           brand: string
           delivery?: string
@@ -138,6 +141,7 @@ export type Database = {
           sort: number
           tags: string[]
         }
+        ComputedFields: never
         Insert: {
           category: string
           color?: string
@@ -170,6 +174,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -196,6 +201,7 @@ export type Database = {
           user_id: string
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           direction: string
@@ -247,6 +253,7 @@ export type Database = {
           user_id: string
           variant_id: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string

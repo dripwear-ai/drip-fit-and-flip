@@ -1,3 +1,4 @@
+import { Button } from "@/components/ui/button";
 import { ArrowUp, Heart, RotateCcw, ShoppingBag, X } from "lucide-react";
 import type { SwipeDir } from "./SwipeDeck";
 import { cn } from "@/lib/utils";
@@ -16,7 +17,7 @@ export function ActionButtons({ onAction, onUndo, canUndo = false, upLabel, righ
   return (
     <div className={cn("flex items-center justify-center gap-4", className)}>
       {onUndo && (
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label="Undo last swipe"
           onClick={onUndo}
@@ -24,18 +25,18 @@ export function ActionButtons({ onAction, onUndo, canUndo = false, upLabel, righ
           className="glass grid size-11 place-items-center rounded-full text-foreground transition hover:scale-110 active:scale-95 disabled:opacity-30 disabled:hover:scale-100"
         >
           <RotateCcw className="size-4" strokeWidth={2.6} />
-        </button>
+        </Button>
       )}
-      <button
+      <Button variant="ghost"
         type="button"
         aria-label="Skip"
         onClick={() => onAction("left")}
         className="glass grid size-14 place-items-center rounded-full text-nope transition hover:scale-110 active:scale-95"
       >
         <X className="size-6" strokeWidth={2.6} />
-      </button>
+      </Button>
       {upLabel && (
-        <button
+        <Button variant="ghost"
           type="button"
           aria-label={upLabel}
           onClick={() => onAction("up")}
@@ -43,16 +44,16 @@ export function ActionButtons({ onAction, onUndo, canUndo = false, upLabel, righ
         >
           <ArrowUp className="size-4" strokeWidth={2.6} />
           {upLabel}
-        </button>
+        </Button>
       )}
-      <button
+      <Button variant="ghost"
         type="button"
         aria-label={rightKind === "heart" ? "Save to wishlist" : "Add to bag"}
         onClick={() => onAction("right")}
         className="bg-signal shadow-glow grid size-14 place-items-center rounded-full text-primary-foreground transition hover:scale-110 active:scale-95"
       >
         <Right className="size-6" strokeWidth={2.6} fill="currentColor" />
-      </button>
+      </Button>
     </div>
   );
 }
