@@ -36,3 +36,6 @@ use the editor.
 - The swipe-up brand flip must not await the recentre springs or trigger toasts/network work. Why: anything awaited before the flip is felt as lag.
 
 - Store uploaded profile photos as owner-scoped paths in the private profile-photos bucket and resolve expiring signed URLs in useProfile; why: profile photos remain private and viewable after refresh.
+- DeckProgress is presentation-only and reads the existing deck index; why: visual feedback must not introduce a second source of swipe state.
+- Keep decorative swipe-card styling flat and use motion values for drag feedback; why: visual refinements must not slow the brand flip.
+- Style edits live in `src/lib/style-edits.ts`, use catalog-backed pieces and local CSS tokens on `/styles/$style`; why: collections can differ visually without changing account data or inventing inventory.

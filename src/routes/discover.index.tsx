@@ -144,7 +144,7 @@ function Discover() {
         ))}
       </div>
 
-      <div className="relative mt-4 flex-1 px-5">
+      <div className="relative mt-4 min-h-0 flex-1 px-5">
         <SwipeDeck
           key={`${gender}-${query}`}
           ref={deck}

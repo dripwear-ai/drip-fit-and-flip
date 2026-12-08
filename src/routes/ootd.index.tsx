@@ -4,6 +4,7 @@ import { Box, RotateCcw, Shirt } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButtons } from "@/components/drip/ActionButtons";
+import { DeckProgress } from "@/components/drip/DeckProgress";
 import { SwipeDeck, type SwipeDeckHandle } from "@/components/drip/SwipeDeck";
 import { useOutfits, useSwipes } from "@/hooks/use-drip-data";
 import { TopBar } from "@/components/drip/TopBar";
@@ -30,6 +31,7 @@ function Ootd() {
   const swipes = useSwipes();
   const swipeIds = useRef<Promise<string | null>[]>([]);
   const [canUndo, setCanUndo] = useState(false);
+  const [index, setIndex] = useState(0);
   return (
     <main className="flex h-dvh flex-col pb-24">
       <TopBar title="Outfit of the day" />
@@ -43,13 +45,15 @@ function Ootd() {
           <div className="font-display text-xl italic leading-none">3D Try-On</div>
         </Link>
       </div>
-      <div className="relative mt-3 flex-1 px-3">
+      <div className="mt-3"><DeckProgress index={index} total={outfits.data?.length ?? 0} label="A whole look. One swipe." /></div>
+      <div className="relative min-h-0 flex-1 px-3">
         <SwipeDeck
           ref={deck}
           items={outfits.data ?? []}
           loading={outfits.isLoading}
           getImage={(l) => l.image}
           onHistoryChange={setCanUndo}
+          onIndexChange={setIndex}
           onUndo={(dir, l) => {
             void swipes.remove(swipeIds.current.pop() ?? null);
             if (dir === "right") {
@@ -71,7 +75,8 @@ function Ootd() {
             <div className="relative size-full">
               <img src={l.image} alt={l.title} className="size-full object-cover" draggable={false} />
               <div className="scrim absolute inset-0" />
-              <div className="absolute inset-x-0 bottom-0 p-5">
+              <div className="absolute left-5 top-5 rounded-full border border-foreground/20 bg-background/70 px-3 py-1.5 font-label text-[9px] font-bold">The complete fit</div>
+              <div className="absolute inset-x-0 bottom-0 p-6">
                 <div className="font-label text-[10px] font-bold text-primary">{l.mood} · {l.creator}</div>
                 <div className="font-display text-5xl italic leading-[0.95]">{l.title}</div>
                 <ul className="mt-3 space-y-1 text-xs">

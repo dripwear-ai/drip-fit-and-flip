@@ -1,16 +1,17 @@
 import { Button } from "@/components/ui/button";
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ChevronsUp, RotateCcw, Star, Truck } from "lucide-react";
+import { RotateCcw } from "lucide-react";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { ActionButtons } from "@/components/drip/ActionButtons";
+import { DeckProgress } from "@/components/drip/DeckProgress";
 import { SwipeDeck, type SwipeDeckHandle, type SwipeDir } from "@/components/drip/SwipeDeck";
 import { TopBar } from "@/components/drip/TopBar";
 import { useProducts, useSwipes, type CatalogProduct } from "@/hooks/use-drip-data";
 import { useSaved } from "@/hooks/use-saved";
-import { categories, formatPrice, getCategory } from "@/lib/catalog";
+import { categories, getCategory } from "@/lib/catalog";
 import { nextBrandIndex } from "@/lib/swipe-physics";
-import { cn } from "@/lib/utils";
+import { ProductCard } from "@/components/drip/ProductCard";
 
 export const Route = createFileRoute("/discover/$category")({
   loader: ({ params }) => {
@@ -45,59 +46,6 @@ export const Route = createFileRoute("/discover/$category")({
   component: CategoryDeck,
 });
 
-function ProductCard({ p, variantIndex }: { p: CatalogProduct; variantIndex: number }) {
-  const v = p.variants[variantIndex % p.variants.length];
-  if (!v) return null;
-  return (
-    <div className="relative size-full bg-card">
-      <img src={p.image} alt={p.name} className="size-full object-cover" draggable={false} />
-      <div className="scrim-top absolute inset-x-0 top-0 h-28" />
-      <div className="scrim absolute inset-0" />
-
-      <div className="absolute inset-x-4 top-4 flex items-center justify-between">
-        <span className="bg-signal rounded-full px-3 py-1.5 font-label text-[10px] font-extrabold text-primary-foreground">
-          {p.match}% your vibe
-        </span>
-        <div className="glass-flat flex items-center gap-1.5 rounded-full px-3 py-2">
-          {p.variants.map((_, i) => (
-            <span
-              key={i}
-              className={cn("h-1.5 rounded-full transition-all", i === variantIndex % p.variants.length ? "w-5 bg-primary" : "w-1.5 bg-foreground/40")}
-            />
-          ))}
-        </div>
-      </div>
-
-      <div className="absolute inset-x-0 bottom-0 p-5">
-        <div>
-          <div className="font-label text-[11px] font-extrabold text-primary">{v.brand}</div>
-          <div className="font-display text-5xl leading-[0.95]">{p.name}</div>
-          <div className="mt-3 flex items-center gap-3">
-            <span className="text-2xl font-bold">{formatPrice(v.price)}</span>
-            <span className="flex items-center gap-1 text-xs text-foreground/80">
-              <Star className="size-3.5 fill-primary text-primary" /> {v.rating}
-            </span>
-            <span className="flex items-center gap-1 text-xs text-foreground/80">
-              <Truck className="size-3.5" /> {v.delivery}
-            </span>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-1.5">
-            {[v.fit, ...p.tags].map((t) => (
-              <span key={t} className="glass-flat rounded-full px-2.5 py-1 text-[11px]">
-                {t}
-              </span>
-            ))}
-          </div>
-        </div>
-        {p.variants.length > 1 && (
-          <div className="mt-4 flex items-center justify-center gap-1.5 font-label text-[9px] font-bold text-foreground/60">
-            <ChevronsUp className="size-3.5 animate-float" /> Swipe up · {p.variants.length - 1} more brands
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
 
 function CategoryDeck() {
   const { category } = Route.useLoaderData();
@@ -147,9 +95,10 @@ function CategoryDeck() {
 
   return (
     <main className="flex h-dvh flex-col pb-24">
-      <TopBar back title={<span>{category.name} · {items.length ? `${Math.min(index + 1, items.length)}/${items.length}` : "…"}</span>} />
+      <TopBar back title={category.name} />
+      <DeckProgress index={index} total={items.length} label="Find your next favourite" />
 
-      <div className="relative flex-1 px-3">
+      <div className="relative min-h-0 flex-1 px-3">
         <SwipeDeck
           key={category.slug}
           ref={deck}

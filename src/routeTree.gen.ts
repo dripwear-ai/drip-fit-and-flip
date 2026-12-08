@@ -18,6 +18,7 @@ import { Route as DiscoverCategoryRouteImport } from './routes/discover.$categor
 import { Route as OotdIndexRouteImport } from './routes/ootd.index'
 import { Route as OotdTryOnRouteImport } from './routes/ootd.try-on'
 import { Route as OotdWardrobeRouteImport } from './routes/ootd.wardrobe'
+import { Route as StylesStyleRouteImport } from './routes/styles.$style'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -64,6 +65,11 @@ const OotdWardrobeRoute = OotdWardrobeRouteImport.update({
   path: '/ootd/wardrobe',
   getParentRoute: () => rootRouteImport,
 } as any)
+const StylesStyleRoute = StylesStyleRouteImport.update({
+  id: '/styles/$style',
+  path: '/styles/$style',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/discover/$category': typeof DiscoverCategoryRoute
   '/ootd/try-on': typeof OotdTryOnRoute
   '/ootd/wardrobe': typeof OotdWardrobeRoute
+  '/styles/$style': typeof StylesStyleRoute
   '/discover/': typeof DiscoverIndexRoute
   '/ootd/': typeof OotdIndexRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/discover/$category': typeof DiscoverCategoryRoute
   '/ootd/try-on': typeof OotdTryOnRoute
   '/ootd/wardrobe': typeof OotdWardrobeRoute
+  '/styles/$style': typeof StylesStyleRoute
   '/discover': typeof DiscoverIndexRoute
   '/ootd': typeof OotdIndexRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/discover/$category': typeof DiscoverCategoryRoute
   '/ootd/try-on': typeof OotdTryOnRoute
   '/ootd/wardrobe': typeof OotdWardrobeRoute
+  '/styles/$style': typeof StylesStyleRoute
   '/discover/': typeof DiscoverIndexRoute
   '/ootd/': typeof OotdIndexRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/discover/$category'
     | '/ootd/try-on'
     | '/ootd/wardrobe'
+    | '/styles/$style'
     | '/discover/'
     | '/ootd/'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/discover/$category'
     | '/ootd/try-on'
     | '/ootd/wardrobe'
+    | '/styles/$style'
     | '/discover'
     | '/ootd'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/discover/$category'
     | '/ootd/try-on'
     | '/ootd/wardrobe'
+    | '/styles/$style'
     | '/discover/'
     | '/ootd/'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   DiscoverCategoryRoute: typeof DiscoverCategoryRoute
   OotdTryOnRoute: typeof OotdTryOnRoute
   OotdWardrobeRoute: typeof OotdWardrobeRoute
+  StylesStyleRoute: typeof StylesStyleRoute
   DiscoverIndexRoute: typeof DiscoverIndexRoute
   OotdIndexRoute: typeof OotdIndexRoute
 }
@@ -212,6 +225,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OotdWardrobeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/styles/$style': {
+      id: '/styles/$style'
+      path: '/styles/$style'
+      fullPath: '/styles/$style'
+      preLoaderRoute: typeof StylesStyleRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   DiscoverCategoryRoute: DiscoverCategoryRoute,
   OotdTryOnRoute: OotdTryOnRoute,
   OotdWardrobeRoute: OotdWardrobeRoute,
+  StylesStyleRoute: StylesStyleRoute,
   DiscoverIndexRoute: DiscoverIndexRoute,
   OotdIndexRoute: OotdIndexRoute,
 }

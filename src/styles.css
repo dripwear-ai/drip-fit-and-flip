@@ -253,6 +253,71 @@
   box-shadow: var(--shadow-dock);
 }
 
+@utility swipe-controls {
+  box-shadow: 0 8px 32px color-mix(in oklab, var(--ink) 70%, transparent);
+}
+
+/* Each editorial collection has a local palette; account and navigation stay Drip. */
+[data-style="streetwear"] {
+  --primary: oklch(0.9 0.19 118);
+  --style-canvas: oklch(0.17 0.018 120);
+}
+[data-style="formalwear"] {
+  --primary: oklch(0.83 0.08 83);
+  --style-canvas: oklch(0.19 0.025 65);
+}
+[data-style="wedding-wear"] {
+  --primary: oklch(0.86 0.08 20);
+  --style-canvas: oklch(0.21 0.038 350);
+}
+[data-style="casual"] {
+  --primary: oklch(0.83 0.09 240);
+  --style-canvas: oklch(0.19 0.026 245);
+}
+[data-style="resort"] {
+  --primary: oklch(0.86 0.12 65);
+  --style-canvas: oklch(0.2 0.03 50);
+}
+[data-style="y2k"] {
+  --primary: oklch(0.81 0.13 310);
+  --style-canvas: oklch(0.19 0.04 300);
+}
+.style-world {
+  --like: var(--primary);
+  --ring: var(--primary);
+  --gradient-signal: linear-gradient(135deg, var(--primary), color-mix(in oklab, var(--primary) 80%, var(--bone)));
+  --shadow-glow: 0 8px 28px -8px color-mix(in oklab, var(--primary) 35%, transparent);
+  background: radial-gradient(ellipse at top left, color-mix(in oklab, var(--primary) 12%, var(--style-canvas)), var(--style-canvas) 60%);
+}
+[data-style="streetwear"] > .style-title,
+[data-style="streetwear"] .style-title {
+  font-family: var(--font-label);
+  font-weight: 800;
+  letter-spacing: -0.06em;
+}
+[data-style="formalwear"] .style-title,
+[data-style="wedding-wear"] .style-title,
+[data-style="resort"] .style-title {
+  font-style: italic;
+}
+[data-style="y2k"] .style-title {
+  font-style: italic;
+  letter-spacing: -0.04em;
+}
+@media (max-height: 740px) {
+  .product-title { font-size: 2.5rem; }
+  .product-details { padding: 1rem; }
+  .product-details .mt-3 { margin-top: 0.5rem; }
+  .product-details .mt-4 { margin-top: 0.75rem; }
+  .style-world .style-title { font-size: 1.875rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-rise, .animate-marquee, .animate-float {
+    animation: none;
+  }
+}
+
 @utility grain {
   position: relative;
   &::after {

@@ -39,7 +39,7 @@ export function TopBar({ title, back, overlay = false }: { title?: ReactNode; ba
   return (
     <header
       className={cn(
-        "z-30 flex h-16 items-center justify-between gap-3 px-5",
+        "z-30 flex h-16 shrink-0 items-center justify-between gap-3 px-5",
         overlay ? "absolute inset-x-0 top-0" : "relative",
       )}
     >

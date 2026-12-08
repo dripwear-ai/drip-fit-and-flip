@@ -22,3 +22,9 @@ Rule: Up changes only the brand of the current piece, promptly; right saves that
 ## Current limitations
 - Bag, wardrobe photos and measurements remain device-local; exact photorealistic body/cloth simulation is not provided by the existing avatar.
 - Email confirmation/password reset delivery and external OAuth consent were not exercised; provider settings are enabled and recovery screen is present.
+
+## Visual refinement
+- [ ] Sharpen landing-page hierarchy and entry into swiping
+- [ ] Refine full-screen card presentation and thumb controls
+- [ ] Verify mobile layout, brand flip, skip and undo
+- [ ] Add Streetwear, Formalwear, Wedding wear, Casual, Resort and Y2K style collections with matching swipe pages

@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function BottomDock() {
   const path = useRouterState({ select: (s) => s.location.pathname });
   const tabs = [
-    { to: "/discover" as const, label: "Discover", icon: Compass, active: path.startsWith("/discover") },
+    { to: "/discover" as const, label: "Discover", icon: Compass, active: path.startsWith("/discover") || path.startsWith("/styles/") },
     { to: "/ootd" as const, label: "OOTD", icon: Sparkles, active: path.startsWith("/ootd") },
   ];
   return (
